@@ -93,10 +93,62 @@
         .nav-tabs {
             display: flex;
             background: var(--gd);
-            padding: 14px 12px 12px;
             gap: 8px;
             overflow-x: auto;
-            scrollbar-width: none
+            scrollbar-width: none;
+        }
+
+        .top-nav {
+            padding: 14px 12px 12px;
+            position: relative;
+        }
+
+        .bottom-nav {
+            padding: 12px 20px;
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: calc(100% - 40px);
+            max-width: 420px;
+            border-radius: 50px;
+            box-shadow: 0 10px 35px rgba(0,0,0,0.12);
+            z-index: 900;
+            background: #ffffff;
+            justify-content: space-around;
+        }
+
+        .bottom-nav-btn {
+            background: transparent;
+            border: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            color: #999;
+            font-family: 'Poppins', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            flex: 1;
+        }
+
+        .bottom-nav-btn svg {
+            width: 24px;
+            height: 24px;
+            stroke: #999;
+            transition: 0.2s;
+        }
+
+        .bottom-nav-btn.active {
+            color: var(--gd);
+        }
+
+        .bottom-nav-btn.active svg {
+            stroke: var(--gd);
+            transform: scale(1.1);
         }
 
         .nav-tabs::-webkit-scrollbar {
@@ -134,6 +186,7 @@
         .section {
             display: none;
             padding: 14px;
+            padding-bottom: 90px;
             animation: fadeUp .35s ease
         }
 
@@ -188,6 +241,8 @@
 
         input[type=text],
         input[type=date],
+        input[type=number],
+        input[type=tel],
         select,
         textarea {
             width: 100%;
@@ -905,7 +960,7 @@
 
         .toast {
             position: fixed;
-            bottom: 24px;
+            bottom: 90px;
             left: 50%;
             transform: translateX(-50%) translateY(80px);
             background: var(--gd);
@@ -915,13 +970,17 @@
             font-size: 13px;
             font-weight: 600;
             box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
-            transition: transform .35s cubic-bezier(.34, 1.56, .64, 1);
+            transition: all .35s cubic-bezier(.34, 1.56, .64, 1);
             z-index: 1000;
-            white-space: nowrap
+            white-space: nowrap;
+            visibility: hidden;
+            opacity: 0;
         }
 
         .toast.show {
-            transform: translateX(-50%) translateY(0)
+            transform: translateX(-50%) translateY(0);
+            visibility: visible;
+            opacity: 1;
         }
 
         .modal-overlay {
@@ -929,7 +988,7 @@
             position: fixed;
             inset: 0;
             background: rgba(0, 0, 0, .45);
-            z-index: 500;
+            z-index: 2000;
             align-items: flex-end;
             justify-content: center
         }
@@ -1018,11 +1077,72 @@
             display: block;
             margin-bottom: 10px
         }
+        #loginOverlay {
+            position: fixed;
+            inset: 0;
+            background: var(--gbg);
+            z-index: 4000;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        
+        .login-card {
+            background: #fff;
+            padding: 32px 24px;
+            border-radius: var(--r);
+            box-shadow: var(--sh);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 14px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--rs);
+            font-size: 16px;
+            font-family: 'Poppins', sans-serif;
+            margin-bottom: 16px;
+            outline: none;
+            transition: 0.2s;
+            text-align: center;
+            letter-spacing: 2px;
+        }
+
+        .login-input:focus {
+            border-color: var(--gd);
+        }
     </style>
 </head>
 
 <body>
 
+    <div id="loginOverlay">
+        <div class="login-card">
+            <div style="margin-bottom: 24px;">
+                <h1 style="color: #1a5c2e; font-family: 'Times New Roman', serif; font-size: 32px; font-weight: bold; margin-bottom: 5px; letter-spacing: 2px;">KETANA</h1>
+                <p style="color: #4caf50; font-size: 14px; letter-spacing: 2px; margin: 0;">NUTRICARE</p>
+            </div>
+            
+            <div id="loginStep1">
+                <h3 style="margin-bottom: 16px; color: var(--text);">Login to Continue</h3>
+                <input type="tel" id="loginMobile" class="login-input" placeholder="10-digit Mobile Number" maxlength="10" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                <button class="btn-primary" onclick="sendOTP()">Send OTP</button>
+            </div>
+
+            <div id="loginStep2" style="display: none;">
+                <h3 style="margin-bottom: 16px; color: var(--text);">Enter OTP</h3>
+                <p style="font-size: 12px; color: var(--muted); margin-bottom: 16px;">We have generated a secure code for you.</p>
+                <input type="tel" id="loginOtp" class="login-input" placeholder="4-digit OTP" maxlength="4" oninput="this.value = this.value.replace(/[^0-9]/g, '')">
+                <button class="btn-primary" onclick="verifyOTP()">Verify & Login</button>
+                <button class="btn-danger" style="margin-top: 12px; width: 100%;" onclick="resetLogin()">Back</button>
+            </div>
+        </div>
+    </div>
     <div class="header" style="background: #fff; padding: 25px 16px 30px;">
         <img src="ketana-nutricare-logo.png" alt="Ketana Nutricare Logo" style="max-height: 90px; width: auto; max-width: 100%; object-fit: contain;" onerror="this.style.display='none'; document.getElementById('fallback-logo').style.display='block';">
         <div id="fallback-logo" style="display: none; padding-top: 10px;">
@@ -1037,7 +1157,7 @@
         <h2 style="color: #1a5c2e; font-family: 'Nunito', sans-serif; font-size: 22px; font-weight: 900; margin-top: 25px; margin-bottom: 0;">Daily Tracker</h2>
     </div>
 
-    <div class="nav-tabs">
+    <div class="nav-tabs top-nav">
         <button class="tab-btn active" onclick="showTab('log',this)"><span>📝</span>Log Day</button>
         <button class="tab-btn" onclick="showTab('progress',this)"><span>📊</span>Progress</button>
         <button class="tab-btn" onclick="showTab('dashboard',this)"><span>🏆</span>Dashboard</button>
@@ -1048,12 +1168,12 @@
     <div id="tab-log" class="section active">
 
         <div class="card">
-            <div class="card-title"><span>👤</span> Your Name &amp; Date</div>
-            <label>Your Name</label>
-            <input type="text" id="custName" placeholder="Type your name here..." autocomplete="off">
-            <label>Today's Date</label>
-            <input type="date" id="logDate">
+            <div class="card-title"><span>📅</span> Date &amp; Time</div>
+            <div id="realTimeDisplay" style="padding: 11px 14px; background: #e8f5e9; border: 1.5px solid #c8e6c9; border-radius: 10px; font-size: 13px; color: #1a5c2e; font-weight: 700; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                <span style="font-size: 16px;">⏱️</span> <span id="clockText">Loading...</span>
+            </div>
         </div>
+
 
         <div class="card">
             <div class="card-title"><span>🍽️</span> Did You Have These Today?</div>
@@ -1236,7 +1356,7 @@
     <!-- ══ PROGRESS TAB ══ -->
     <div id="tab-progress" class="section">
         <div class="filter-row">
-            <input type="text" id="searchName" placeholder="🔍 Search by name..." oninput="renderProgress()"
+            <input type="text" id="searchName" list="customerNamesList" placeholder="🔍 Search by name..." oninput="renderProgress()"
                 style="margin-bottom:0">
         </div>
         <div class="pills-scroll" id="customerPills"></div>
@@ -1254,10 +1374,6 @@
             <div class="stat-box">
                 <div class="stat-num" id="d_totalDays">0</div>
                 <div class="stat-label">Days Logged</div>
-            </div>
-            <div class="stat-box">
-                <div class="stat-num" id="d_customers">0</div>
-                <div class="stat-label">Customers</div>
             </div>
             <div class="stat-box">
                 <div class="stat-num" id="d_streak">0</div>
@@ -1435,6 +1551,85 @@
 
     </div>
 
+    <!-- ══ AWARDS TAB ══ -->
+    <div id="tab-awards" class="section">
+        <div class="card">
+            <div class="card-title"><span>🏅</span> Awards & Rewards</div>
+            <div class="empty-state">
+                <div class="empty-icon">🎁</div>
+                <p>Rewards coming soon!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ USER TAB ══ -->
+    <div id="tab-user" class="section">
+        <div class="card">
+            <div class="card-title"><span>👤</span> User Profile</div>
+            <div style="padding: 10px 0;">
+                <label>Full Name</label>
+                <div style="position: relative; margin-bottom: 12px;">
+                    <input type="text" id="profName" placeholder="e.g. John Doe" style="margin-bottom: 0; padding-right: 44px;">
+                    <button type="button" id="micProfName" onclick="startDictation('profName', 'micProfName')" style="position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: #e8f5e9; border: 1.5px solid #c8e6c9; border-radius: 8px; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; color: #1a5c2e; transition: 0.2s;">🎙️</button>
+                </div>
+                
+                <label>Mobile Number (Auto-Linked)</label>
+                <input type="tel" id="profMobile" placeholder="10-digit Mobile" readonly style="background: var(--glight); color: var(--muted); cursor: not-allowed; margin-bottom: 12px;">
+                
+                <div class="filter-row" style="margin-bottom: 0;">
+                    <div style="flex:1;">
+                        <label>Age</label>
+                        <div style="position: relative; margin-bottom: 12px;">
+                            <input type="number" id="profAge" placeholder="e.g. 30" style="margin-bottom: 0; padding-right: 44px;">
+                            <button type="button" id="micProfAge" onclick="startDictation('profAge', 'micProfAge')" style="position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: #e8f5e9; border: 1.5px solid #c8e6c9; border-radius: 8px; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; color: #1a5c2e; transition: 0.2s;">🎙️</button>
+                        </div>
+                    </div>
+                    <div style="flex:1;">
+                        <label>Height (cm)</label>
+                        <div style="position: relative; margin-bottom: 12px;">
+                            <input type="number" id="profHeight" placeholder="170" style="margin-bottom: 0; padding-right: 44px;">
+                            <button type="button" id="micProfHeight" onclick="startDictation('profHeight', 'micProfHeight')" style="position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: #e8f5e9; border: 1.5px solid #c8e6c9; border-radius: 8px; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; color: #1a5c2e; transition: 0.2s;">🎙️</button>
+                        </div>
+                    </div>
+                    <div style="flex:1;">
+                        <label>Weight (kg)</label>
+                        <div style="position: relative; margin-bottom: 12px;">
+                            <input type="number" id="profWeight" placeholder="75" step="0.1" style="margin-bottom: 0; padding-right: 44px;">
+                            <button type="button" id="micProfWeight" onclick="startDictation('profWeight', 'micProfWeight')" style="position: absolute; right: 6px; top: 50%; transform: translateY(-50%); background: #e8f5e9; border: 1.5px solid #c8e6c9; border-radius: 8px; width: 34px; height: 34px; display: flex; align-items: center; justify-content: center; font-size: 16px; cursor: pointer; color: #1a5c2e; transition: 0.2s;">🎙️</button>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-primary" style="margin-top: 10px;" onclick="saveProfile()">💾 Save Profile</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ SETTINGS TAB ══ -->
+    <div id="tab-settings" class="section">
+        <div class="card">
+            <div class="card-title"><span>⚙️</span> Settings</div>
+            <div style="padding: 20px 0; text-align: center;">
+                <button class="btn-danger" style="font-size: 14px; padding: 12px 24px; width: auto;" onclick="logout()">🚪 Logout App</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="nav-tabs bottom-nav">
+        <button class="bottom-nav-btn" onclick="showTab('awards',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8"></path><path d="M12 17v4"></path><path d="M7 4h10"></path><path d="M17 4v8a5 5 0 0 1-10 0V4"></path><path d="M4 4h3v8H4z"></path><path d="M17 4h3v8h-3z"></path></svg>
+            Awards
+        </button>
+        <button class="bottom-nav-btn" onclick="showTab('user',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+            Profile
+        </button>
+        <button class="bottom-nav-btn" onclick="showTab('settings',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            Settings
+        </button>
+    </div>
+
     <div class="toast" id="toast"></div>
 
     <div class="modal-overlay" id="detailModal" onclick="closeModal(event)">
@@ -1447,22 +1642,151 @@
     <script>
         let entries = JSON.parse(localStorage.getItem('htEntries') || '[]');
         const pstate = { bfShake: false, snack1: false, lunch: false, snack2: false, dinShake: false, energy: false };
-        let selWaterVal = '', selExVal = '', selSleepVal = '', selMoodVal = 0, junkAvoided = null;
+        let selWaterVal = '', selExVal = '', selSleepVal = '', selMoodVal = 0, junkAvoided = null, attendChoice = null;
         let activeCustomer = 'all';
 
         function saveData() { localStorage.setItem('htEntries', JSON.stringify(entries)); }
 
+        let generatedOTP = null;
+
+        function loadProfile() {
+            const user = localStorage.getItem('kn_loggedInUser');
+            if(user) {
+                document.getElementById('profMobile').value = user;
+                let prof = JSON.parse(localStorage.getItem('kn_profile_' + user) || '{}');
+                document.getElementById('profName').value = prof.name || '';
+                document.getElementById('profAge').value = prof.age || '';
+                document.getElementById('profHeight').value = prof.height || '';
+                document.getElementById('profWeight').value = prof.weight || '';
+            }
+        }
+
+        function saveProfile() {
+            const user = localStorage.getItem('kn_loggedInUser');
+            if(!user) return;
+            const prof = {
+                name: document.getElementById('profName').value,
+                age: document.getElementById('profAge').value,
+                height: document.getElementById('profHeight').value,
+                weight: document.getElementById('profWeight').value
+            };
+            localStorage.setItem('kn_profile_' + user, JSON.stringify(prof));
+            showToast('✅ Profile saved successfully!');
+        }
+
+        function checkAuth() {
+            const user = localStorage.getItem('kn_loggedInUser');
+            if (!user) {
+                document.getElementById('loginOverlay').style.display = 'flex';
+            } else {
+                document.getElementById('loginOverlay').style.display = 'none';
+                loadProfile();
+            }
+        }
+
+        function sendOTP() {
+            const mobile = document.getElementById('loginMobile').value;
+            if (mobile.length !== 10) {
+                showToast('Please enter a valid 10-digit mobile number');
+                return;
+            }
+            generatedOTP = Math.floor(1000 + Math.random() * 9000).toString();
+            
+            // In a real app this would be an SMS. Here we just show it on screen.
+            alert('Your Ketana Nutricare OTP is: ' + generatedOTP);
+            
+            document.getElementById('loginStep1').style.display = 'none';
+            document.getElementById('loginStep2').style.display = 'block';
+            document.getElementById('loginOtp').value = '';
+            document.getElementById('loginOtp').focus();
+        }
+
+        function verifyOTP() {
+            const mobile = document.getElementById('loginMobile').value;
+            const otp = document.getElementById('loginOtp').value;
+            
+            if (otp !== generatedOTP) {
+                showToast('Invalid OTP. Please try again.');
+                return;
+            }
+            
+            localStorage.setItem('kn_loggedInUser', mobile);
+            showToast('Login successful!');
+            checkAuth();
+        }
+
+        function resetLogin() {
+            document.getElementById('loginStep1').style.display = 'block';
+            document.getElementById('loginStep2').style.display = 'none';
+            document.getElementById('loginOtp').value = '';
+        }
+
+        function logout() {
+            localStorage.removeItem('kn_loggedInUser');
+            resetLogin();
+            document.getElementById('loginMobile').value = '';
+            checkAuth();
+            showToast('Logged out successfully.');
+        }
+
         window.onload = () => {
-            document.getElementById('logDate').value = todayStr();
+            checkAuth();
+            updateClock();
+            setInterval(updateClock, 1000);
             updateDashboard(); renderProgress();
         };
+
+        function updateClock() {
+            const now = new Date();
+            const el = document.getElementById('clockText');
+            if (el) el.innerText = now.toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute:'2-digit', second:'2-digit', hour12: true });
+        }
 
         function todayStr() { return new Date().toISOString().split('T')[0]; }
         function fmtDate(s) { return new Date(s + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); }
 
+        function startDictation(inputId = 'custName', btnId = 'micBtn') {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                const recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = 'en-IN'; // Default to Indian English
+
+                const micBtn = document.getElementById(btnId);
+                micBtn.innerHTML = '🔴';
+                micBtn.style.background = '#ffebee';
+                micBtn.style.borderColor = '#ffcdd2';
+
+                recognition.start();
+
+                recognition.onresult = function(e) {
+                    document.getElementById(inputId).value = e.results[0][0].transcript;
+                    resetMicBtn();
+                };
+
+                recognition.onerror = function(e) {
+                    showToast('🎙️ Could not hear you. Please try again.');
+                    resetMicBtn();
+                };
+
+                recognition.onend = function() {
+                    resetMicBtn();
+                };
+
+                function resetMicBtn() {
+                    micBtn.innerHTML = '🎙️';
+                    micBtn.style.background = '#e8f5e9';
+                    micBtn.style.borderColor = '#c8e6c9';
+                }
+            } else {
+                showToast('🎙️ Voice input is not supported in your browser.');
+            }
+        }
+
         function showTab(id, btn) {
             document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-btn, .bottom-nav-btn').forEach(b => b.classList.remove('active'));
             document.getElementById('tab-' + id).classList.add('active');
             btn.classList.add('active');
             if (id === 'progress') { buildPills(); renderProgress(); }
@@ -1500,6 +1824,7 @@
             document.getElementById('junkCard').className = 'junk-big ' + (avoided ? 'avoided' : 'ate-junk');
         }
 
+
         function setMood(val, el) {
             selMoodVal = val;
             document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('sel'));
@@ -1507,23 +1832,31 @@
         }
 
         function calcScore(e) {
-            let p = 0;
+            let p = 0; let total = 9;
             if (e.bfShake) p++; if (e.snack1) p++; if (e.lunch) p++; if (e.snack2) p++; if (e.dinShake) p++;
             if (e.energy) p++; if (e.noJunk) p++;
             if (['4plus', '5plus'].includes(e.water)) p++;
             if (['30', '45', '60', '60plus'].includes(e.exercise)) p++;
-            return Math.round((p / 9) * 100);
+            return Math.round((p / total) * 100);
         }
         function scoreClass(s) { return s >= 85 ? 'great' : s >= 60 ? 'good' : s >= 35 ? 'average' : 'poor'; }
         function scoreLabel(s) { return s >= 85 ? '🏆 Excellent' : s >= 60 ? '👍 Good' : s >= 35 ? '🔸 Average' : '⚠️ Needs Work'; }
 
         function saveLog() {
-            const name = document.getElementById('custName').value.trim();
-            const date = document.getElementById('logDate').value;
-            if (!name) { showToast('❗ Please enter your name'); return; }
-            if (!date) { showToast('❗ Please select a date'); return; }
+            const user = localStorage.getItem('kn_loggedInUser');
+            if (!user) { showToast('❗ Please login to save entries'); return; }
+            let prof = JSON.parse(localStorage.getItem('kn_profile_' + user) || '{}');
+            let name = prof.name ? prof.name.trim() : 'User ' + user.substring(6);
+
+            const date = todayStr();
+            const time = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true });
+            
+            if (!prof.name) {
+                showToast('❗ Please set your Name in the Profile tab first');
+                return;
+            }
             const entry = {
-                id: Date.now(), name, date,
+                id: Date.now(), name, date, time,
                 bfShake: pstate.bfShake, snack1: pstate.snack1, lunch: pstate.lunch,
                 snack2: pstate.snack2, dinShake: pstate.dinShake, energy: pstate.energy,
                 water: selWaterVal, exercise: selExVal, sleep: selSleepVal,
@@ -1547,12 +1880,11 @@
             document.getElementById('junkYes').classList.remove('active-yes');
             document.getElementById('junkNo').classList.remove('active-no');
             document.getElementById('t_notes').value = '';
-            document.getElementById('logDate').value = todayStr();
             selWaterVal = ''; selExVal = ''; selSleepVal = ''; selMoodVal = 0; junkAvoided = null;
         }
 
         function buildPills() {
-            const names = [...new Set(entries.map(e => e.name))].sort();
+            const names = [...new Set(entries.map(e => e.name))].filter(n => !/^\d+$/.test(n)).sort();
             const pills = document.getElementById('customerPills');
             pills.innerHTML = `<button class="customer-pill ${activeCustomer === 'all' ? 'active' : ''}" onclick="filterCustomer('all')">All</button>`;
             names.forEach(n => { pills.innerHTML += `<button class="customer-pill ${activeCustomer === n ? 'active' : ''}" onclick="filterCustomer('${n.replace(/'/g, "\\'")}')"> ${n}</button>`; });
@@ -1561,7 +1893,7 @@
 
         function renderProgress() {
             const search = document.getElementById('searchName').value.toLowerCase();
-            const filtered = entries.filter(e => (!search || e.name.toLowerCase().includes(search)) && (activeCustomer === 'all' || e.name === activeCustomer));
+            const filtered = entries.filter(e => !/^\d+$/.test(e.name) && (!search || e.name.toLowerCase().includes(search)) && (activeCustomer === 'all' || e.name === activeCustomer));
             const list = document.getElementById('progressList');
             if (!filtered.length) { list.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><p>No entries found.</p></div>`; return; }
             list.innerHTML = filtered.map(e => {
@@ -1569,7 +1901,7 @@
                 const moodEmoji = ['', '😞', '😐', '🙂', '😄', '🤩'][e.mood] || '';
                 return `<div class="progress-entry ${cls}" onclick="showDetail(${e.id})">
       <div class="entry-header">
-        <div><div class="entry-date">${fmtDate(e.date)}</div><div class="entry-name">👤 ${e.name} ${moodEmoji}</div></div>
+        <div><div class="entry-date">${fmtDate(e.date)} ${e.time ? '<span style="font-size:10px;color:var(--muted);margin-left:6px">🕰️ '+e.time+'</span>' : ''}</div><div class="entry-name">👤 ${e.name} ${moodEmoji}</div></div>
         <div><div class="entry-score">${score}<small>%</small></div><div style="font-size:10px;color:var(--muted)">${scoreLabel(score)}</div></div>
       </div>
       <div class="prog-bar-wrap"><div class="prog-bar-fill" style="width:${score}%"></div></div>
@@ -1579,10 +1911,11 @@
         }
 
         function iconRow(e) {
-            return [['🥛', e.bfShake, '7AM'], ['🍎', e.snack1, '10:30'], ['🍽️', e.lunch, '1:30PM'],
+            const icons = [['🥛', e.bfShake, '7AM'], ['🍎', e.snack1, '10:30'], ['🍽️', e.lunch, '1:30PM'],
             ['🍊', e.snack2, '5:30'], ['🥤', e.dinShake, '8:30'], ['💧', ['4plus', '5plus'].includes(e.water), 'Water'],
-            ['⚡', e.energy, 'Energy'], ['🏃', ['30', '45', '60', '60plus'].includes(e.exercise), 'Exercise'], ['🚫', e.noJunk, 'Junk']]
-                .map(([i, d, l]) => `<div class="eicon ${d ? 'done' : 'miss'}" title="${l}">${i}<div class="dot">${d ? '✓' : '✗'}</div></div>`).join('');
+            ['⚡', e.energy, 'Energy'], ['🏃', ['30', '45', '60', '60plus'].includes(e.exercise), 'Exercise'], ['🚫', e.noJunk, 'Junk']];
+            if (e.attended !== undefined && e.attended !== null) icons.push(['📍', e.attended, 'Attend']);
+            return icons.map(([i, d, l]) => `<div class="eicon ${d ? 'done' : 'miss'}" title="${l}">${i}<div class="dot">${d ? '✓' : '✗'}</div></div>`).join('');
         }
 
         function showDetail(id) {
@@ -1591,18 +1924,21 @@
             const moodEmoji = ['', '😞', '😐', '🙂', '😄', '🤩'][e.mood] || '—';
             const wLabel = { less2: '< 2L ❌', '2to3': '2–3L 🟡', '3to4': '3–4L 🟢', '4plus': '4–5L ✅', '5plus': '5L+ 🏆' }[e.water] || 'Not logged';
             const sLabel = { less5: '< 5hrs ❌', '5to6': '5–6hrs 🟡', '6to8': '6–8hrs ✅', '8plus': '8hrs+ 😴' }[e.sleep] || 'Not logged';
+            let gridItems = [['🥛 BF Shake 7AM', e.bfShake], ['🍎 Snack 10:30', e.snack1], ['🍽️ Lunch 1:30', e.lunch],
+                ['🍊 Snack 5:30', e.snack2], ['🥤 Dinner Shake', e.dinShake], ['⚡ Energy Drink', e.energy],
+                ['🚫 Avoided Junk', e.noJunk]];
+            if (e.attended !== undefined && e.attended !== null) gridItems.push(['📍 Attended Club', e.attended]);
+
             document.getElementById('modalContent').innerHTML = `
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
       <div><div style="font-family:Nunito;font-weight:900;font-size:18px;color:var(--gd)">${e.name}</div>
-      <div style="font-size:12px;color:var(--muted)">${fmtDate(e.date)}</div></div>
+      <div style="font-size:12px;color:var(--muted)">${fmtDate(e.date)} ${e.time ? '— '+e.time : ''}</div></div>
       <div style="text-align:right"><div style="font-family:Nunito;font-weight:900;font-size:32px;color:var(--gd)">${score}%</div>
       <div style="font-size:11px;color:var(--muted)">${scoreLabel(score)}</div></div>
     </div>
     <div class="prog-bar-wrap" style="margin-bottom:14px"><div class="prog-bar-fill" style="width:${score}%"></div></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px">
-      ${[['🥛 BF Shake 7AM', e.bfShake], ['🍎 Snack 10:30', e.snack1], ['🍽️ Lunch 1:30', e.lunch],
-                ['🍊 Snack 5:30', e.snack2], ['🥤 Dinner Shake', e.dinShake], ['⚡ Energy Drink', e.energy],
-                ['🚫 Avoided Junk', e.noJunk]].map(([l, v]) =>
+      ${gridItems.map(([l, v]) =>
                     `<div style="background:${v ? 'var(--glight)' : '#fff3f3'};border-radius:8px;padding:8px;font-size:11px;font-weight:600;color:${v ? 'var(--gd)' : 'var(--red)'}">${v ? '✅' : '❌'} ${l}</div>`
                 ).join('')}
     </div>
@@ -1622,13 +1958,19 @@
         }
 
         function updateDashboard() {
-            const total = entries.length;
-            const customers = new Set(entries.map(e => e.name)).size;
-            const scores = entries.map(calcScore);
+            // Get logged-in user's name from profile
+            const user = localStorage.getItem('kn_loggedInUser');
+            let prof = user ? JSON.parse(localStorage.getItem('kn_profile_' + user) || '{}') : {};
+            const myName = prof.name ? prof.name.trim() : null;
+
+            // Filter entries to only the logged-in user's data
+            const myEntries = myName ? entries.filter(e => e.name === myName) : [];
+
+            const total = myEntries.length;
+            const scores = myEntries.map(calcScore);
             const avg = total ? Math.round(scores.reduce((a, b) => a + b, 0) / total) : 0;
             document.getElementById('d_totalDays').textContent = total;
-            document.getElementById('d_customers').textContent = customers;
-            document.getElementById('d_streak').textContent = bestStreak();
+            document.getElementById('d_streak').textContent = myName ? myBestStreak(myName) : 0;
             document.getElementById('d_avgScore').textContent = avg + '%';
 
             const circ = 2 * Math.PI * 40, offset = circ - (avg / 100) * circ;
@@ -1647,15 +1989,21 @@
                 ['🏃 Exercise 30m+', e => ['30', '45', '60', '60plus'].includes(e.exercise)],
             ];
             const mb = document.getElementById('metricBars');
-            if (!total) { mb.innerHTML = '<p style="font-size:13px;color:var(--muted)">No data yet.</p>'; return; }
-            mb.innerHTML = metrics.map(([label, key]) => {
-                const pct = Math.round(entries.filter(e => typeof key === 'function' ? key(e) : e[key]).length / total * 100);
-                return `<div style="margin-bottom:9px">
+            if (!total) {
+                mb.innerHTML = myName
+                    ? '<p style="font-size:13px;color:var(--muted)">No data logged yet. Start your first day!</p>'
+                    : '<p style="font-size:13px;color:var(--muted)">Set your name in Profile to see your stats.</p>';
+            } else {
+                mb.innerHTML = metrics.map(([label, key]) => {
+                    const pct = Math.round(myEntries.filter(e => typeof key === 'function' ? key(e) : e[key]).length / total * 100);
+                    return `<div style="margin-bottom:9px">
       <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:3px">
         <span>${label}</span><span style="color:var(--gd)">${pct}%</span></div>
       <div class="prog-bar-wrap"><div class="prog-bar-fill" style="width:${pct}%"></div></div></div>`;
-            }).join('');
+                }).join('');
+            }
 
+            // Top Performers uses ALL entries (all users)
             const nm = {};
             entries.forEach(e => { if (!nm[e.name]) nm[e.name] = []; nm[e.name].push(calcScore(e)); });
             const ranked = Object.entries(nm).map(([name, sc]) => ({ name, avg: Math.round(sc.reduce((a, b) => a + b, 0) / sc.length), days: sc.length })).sort((a, b) => b.avg - a.avg).slice(0, 5);
@@ -1668,17 +2016,22 @@
                 : '<div class="empty-state" style="padding:20px 0"><p>Log data to see rankings!</p></div>';
         }
 
+        function myBestStreak(name) {
+            const dates = [...new Set(entries.filter(e => e.name === name).map(e => e.date))].sort();
+            if (!dates.length) return 0;
+            let cur = 1, max = 1;
+            for (let i = 1; i < dates.length; i++) {
+                const diff = (new Date(dates[i]) - new Date(dates[i - 1])) / 86400000;
+                if (diff === 1) { cur++; max = Math.max(max, cur); } else cur = 1;
+            }
+            return max;
+        }
+
         function bestStreak() {
             if (!entries.length) return 0;
             let best = 0;
             [...new Set(entries.map(e => e.name))].forEach(name => {
-                const dates = [...new Set(entries.filter(e => e.name === name).map(e => e.date))].sort();
-                let cur = 1, max = 1;
-                for (let i = 1; i < dates.length; i++) {
-                    const diff = (new Date(dates[i]) - new Date(dates[i - 1])) / 86400000;
-                    if (diff === 1) { cur++; max = Math.max(max, cur); } else cur = 1;
-                }
-                best = Math.max(best, max);
+                best = Math.max(best, myBestStreak(name));
             });
             return best;
         }
