@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+    <title>Daily Health Tracker</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800;900&family=Poppins:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --gd: #1a5c2e;
+            --gm: #2e7d45;
+            --gb: #4caf50;
+            --gl: #7bc142;
+            --glight: #e8f5e9;
+            --gbg: #f0f7f0;
+            --red: #e53935;
+            --orange: #f57c00;
+            --gold: #f9a825;
+            --card: #fff;
+            --text: #1b2e1c;
+            --muted: #5a7a5c;
+            --border: #c8e6c9;
+            --sh: 0 4px 20px rgba(26, 92, 46, .10);
+            --r: 18px;
+            --rs: 10px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent
+        }
+
+        html {
+            background: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--gbg);
+            color: var(--text);
+            min-height: 100vh;
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            position: relative;
+            box-shadow: 0 0 40px rgba(0,0,0,0.08);
+            overflow-x: hidden
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--gd), var(--gm) 60%, var(--gb));
+            padding: 18px 16px 24px;
+            text-align: center;
+            position: relative;
+            overflow: hidden
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -40px;
+            right: -40px;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, .07)
+        }
+
+        .hlogo {
+            font-size: 36px;
+            margin-bottom: 2px
+        }
+
+        .header h1 {
+            font-family: 'Nunito', sans-serif;
+            font-weight: 900;
+            font-size: 19px;
+            color: #fff;
+            line-height: 1.2
+        }
+
+        .header p {
+            font-size: 11px;
+            color: rgba(255, 255, 255, .75);
+            margin-top: 3px
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: var(--gd);
+            padding: 14px 12px 12px;
+            gap: 8px;
+            overflow-x: auto;
+            scrollbar-width: none
+        }
+
+        .nav-tabs::-webkit-scrollbar {
+            display: none
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 72px;
+            padding: 9px 8px;
+            border: none;
+            border-radius: var(--rs);
+            background: rgba(255, 255, 255, .12);
+            color: rgba(255, 255, 255, .7);
+            font-family: 'Poppins', sans-serif;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .25s;
+            white-space: nowrap;
+            text-align: center
+        }
+
+        .tab-btn.active {
+            background: var(--gl);
+            color: var(--gd)
+        }
+
+        .tab-btn span {
+            display: block;
+            font-size: 18px;
+            margin-bottom: 2px
+        }
+
+        .section {
+            display: none;
+            padding: 14px;
+            animation: fadeUp .35s ease
+        }
+
+        .section.active {
+            display: block
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(12px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: var(--r);
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: var(--sh)
+        }
+
+        .card-title {
+            font-family: 'Nunito', sans-serif;
+            font-weight: 800;
+            font-size: 15px;
+            color: var(--gd);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .card-title span {
+            font-size: 22px
+        }
+
+        label {
+            display: block;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--muted);
+            margin-bottom: 4px;
+            text-transform: uppercase;
+            letter-spacing: .5px
+        }
+
+        input[type=text],
+        input[type=date],
+        select,
+        textarea {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid var(--border);
+            border-radius: var(--rs);
+            font-family: 'Poppins', sans-serif;
+            font-size: 13px;
+            color: var(--text);
+            background: var(--gbg);
+            outline: none;
+            transition: .2s;
+            margin-bottom: 12px;
+            -webkit-appearance: none
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            border-color: var(--gb);
+            box-shadow: 0 0 0 3px rgba(76, 175, 80, .12);
+            background: #fff
+        }
+
+        textarea {
+            resize: none;
+            height: 68px
+        }
+
+        /* PICTURE CARDS */
+        .pic-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 4px
+        }
+
+        .pic-card {
+            border-radius: 14px;
+            overflow: hidden;
+            cursor: pointer;
+            border: 3px solid #e0e0e0;
+            transition: all .2s;
+            background: #fff;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .08);
+            user-select: none
+        }
+
+        .pic-card.checked {
+            border-color: var(--gb);
+            box-shadow: 0 4px 16px rgba(76, 175, 80, .3)
+        }
+
+        .pic-card .img-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4/3;
+            overflow: hidden;
+            background: #f5f5f5
+        }
+
+        .pic-card .img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block
+        }
+
+        .pic-card.checked .img-wrap img {
+            filter: brightness(.8) saturate(1.2)
+        }
+
+        .check-badge {
+            position: absolute;
+            top: 6px;
+            right: 6px;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--gb);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 17px;
+            color: #fff;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, .25)
+        }
+
+        .pic-card.checked .check-badge {
+            display: flex
+        }
+
+        .pic-label {
+            padding: 8px 8px 10px;
+            text-align: center
+        }
+
+        .time-badge {
+            display: inline-block;
+            background: var(--gd);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-bottom: 4px
+        }
+
+        .pic-label strong {
+            display: block;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text);
+            line-height: 1.2
+        }
+
+        .pic-label .sub {
+            font-size: 10px;
+            color: var(--muted);
+            margin-top: 2px
+        }
+
+        /* WATER */
+        .water-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+            margin-bottom: 10px
+        }
+
+        .water-btn {
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 3px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 9px;
+            font-weight: 600;
+            color: var(--muted);
+            background: #fff;
+            transition: .2s;
+            line-height: 1.3
+        }
+
+        .water-btn .wicon {
+            font-size: 24px;
+            display: block;
+            margin-bottom: 2px
+        }
+
+        .water-btn.sel {
+            border-color: var(--gb);
+            background: var(--glight);
+            color: var(--gd)
+        }
+
+        /* EXERCISE */
+        .ex-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 12px
+        }
+
+        .ex-btn {
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 8px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--muted);
+            background: #fff;
+            transition: .2s
+        }
+
+        .ex-btn .exicon {
+            font-size: 30px;
+            display: block;
+            margin-bottom: 4px
+        }
+
+        .ex-btn.sel {
+            border-color: var(--gb);
+            background: var(--glight);
+            color: var(--gd)
+        }
+
+        .ex-btn.sel-bad {
+            border-color: var(--red);
+            background: #ffebee;
+            color: var(--red)
+        }
+
+        /* SLEEP */
+        .sleep-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 6px;
+            margin-bottom: 12px
+        }
+
+        .sleep-btn {
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            padding: 8px 3px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--muted);
+            background: #fff;
+            transition: .2s
+        }
+
+        .sleep-btn .slicon {
+            font-size: 24px;
+            display: block;
+            margin-bottom: 2px
+        }
+
+        .sleep-btn.sel {
+            border-color: var(--gb);
+            background: var(--glight);
+            color: var(--gd)
+        }
+
+        /* JUNK */
+        .junk-big {
+            border-radius: 14px;
+            overflow: hidden;
+            border: 3px solid var(--border);
+            cursor: pointer;
+            transition: .25s;
+            background: #fff;
+            box-shadow: var(--sh)
+        }
+
+        .junk-big.avoided {
+            border-color: var(--gb);
+            background: var(--glight)
+        }
+
+        .junk-big.ate-junk {
+            border-color: var(--red);
+            background: #ffebee
+        }
+
+        .junk-banner {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 12px;
+            flex-wrap: wrap
+        }
+
+        .jfood-img {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            object-fit: cover
+        }
+
+        .jfood-img.crossed {
+            opacity: .4;
+            filter: grayscale(1)
+        }
+
+        .junk-choice {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0
+        }
+
+        .jc-btn {
+            padding: 14px 10px;
+            text-align: center;
+            font-family: 'Nunito', sans-serif;
+            font-weight: 800;
+            font-size: 14px;
+            cursor: pointer;
+            border: none;
+            background: none;
+            transition: .15s
+        }
+
+        .jc-btn.yes-btn {
+            color: var(--gb);
+            border-top: 1px solid var(--border)
+        }
+
+        .jc-btn.no-btn {
+            color: var(--red);
+            border-top: 1px solid var(--border);
+            border-left: 1px solid var(--border)
+        }
+
+        .jc-btn.active-yes {
+            background: var(--glight);
+            color: var(--gd)
+        }
+
+        .jc-btn.active-no {
+            background: #ffebee;
+            color: var(--red)
+        }
+
+        .jc-btn .bigem {
+            font-size: 24px;
+            display: block;
+            margin-bottom: 2px
+        }
+
+        /* MOOD */
+        .mood-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            margin-bottom: 12px
+        }
+
+        .mood-btn {
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            padding: 10px 4px;
+            text-align: center;
+            cursor: pointer;
+            background: #fff;
+            transition: .2s;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--muted)
+        }
+
+        .mood-btn .micon {
+            font-size: 28px;
+            display: block;
+            margin-bottom: 3px
+        }
+
+        .mood-btn.sel {
+            border-color: var(--gb);
+            background: var(--glight);
+            color: var(--gd);
+            transform: scale(1.05)
+        }
+
+        /* GUIDE MEAL */
+        .guide-meal {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            border-radius: 14px;
+            margin-bottom: 10px;
+            background: #fff;
+            box-shadow: var(--sh)
+        }
+
+        .guide-meal .meal-img {
+            width: 70px;
+            height: 70px;
+            border-radius: 12px;
+            object-fit: cover;
+            flex-shrink: 0;
+            border: 2px solid var(--border)
+        }
+
+        .guide-meal .meal-info .mtime {
+            display: inline-block;
+            background: var(--gd);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 8px;
+            margin-bottom: 4px
+        }
+
+        .guide-meal .meal-info strong {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--gd);
+            margin-bottom: 2px
+        }
+
+        .guide-meal .meal-info p {
+            font-size: 11px;
+            color: var(--muted)
+        }
+
+        /* AVOID */
+        .avoid-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px
+        }
+
+        .avoid-card {
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: var(--sh)
+        }
+
+        .avoid-card img {
+            width: 100%;
+            aspect-ratio: 1/1;
+            object-fit: cover;
+            display: block;
+            filter: saturate(.6)
+        }
+
+        .avoid-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(229, 57, 53, .2);
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .x-mark {
+            font-size: 44px;
+            color: #e53935;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, .4);
+            line-height: 1
+        }
+
+        .avoid-card .avoid-label {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(200, 30, 30, .88);
+            color: #fff;
+            text-align: center;
+            font-size: 10px;
+            font-weight: 700;
+            padding: 5px 2px
+        }
+
+        /* PROGRESS */
+        .progress-entry {
+            background: var(--card);
+            border-radius: var(--r);
+            padding: 14px;
+            margin-bottom: 10px;
+            box-shadow: var(--sh);
+            border-left: 4px solid var(--gb);
+            cursor: pointer
+        }
+
+        .progress-entry.poor {
+            border-left-color: var(--red)
+        }
+
+        .progress-entry.average {
+            border-left-color: var(--gold)
+        }
+
+        .progress-entry.good {
+            border-left-color: var(--gl)
+        }
+
+        .progress-entry.great {
+            border-left-color: var(--gd)
+        }
+
+        .entry-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px
+        }
+
+        .entry-date {
+            font-weight: 700;
+            font-size: 14px;
+            color: var(--gd)
+        }
+
+        .entry-name {
+            font-size: 11px;
+            color: var(--muted);
+            font-weight: 500
+        }
+
+        .entry-score {
+            font-family: 'Nunito', sans-serif;
+            font-weight: 900;
+            font-size: 22px;
+            color: var(--gd);
+            line-height: 1;
+            text-align: right
+        }
+
+        .entry-score small {
+            font-size: 12px;
+            color: var(--muted);
+            font-weight: 400
+        }
+
+        .entry-icons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin-top: 8px
+        }
+
+        .eicon {
+            width: 36px;
+            height: 36px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            position: relative
+        }
+
+        .eicon.done {
+            background: var(--glight)
+        }
+
+        .eicon.miss {
+            background: #fff3f3
+        }
+
+        .eicon .dot {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            font-size: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+            font-weight: 900
+        }
+
+        .eicon.done .dot {
+            background: var(--gb)
+        }
+
+        .eicon.miss .dot {
+            background: var(--red)
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 12px
+        }
+
+        .stat-box {
+            background: var(--card);
+            border-radius: var(--r);
+            padding: 16px;
+            text-align: center;
+            box-shadow: var(--sh)
+        }
+
+        .stat-num {
+            font-family: 'Nunito', sans-serif;
+            font-weight: 900;
+            font-size: 30px;
+            color: var(--gd);
+            line-height: 1
+        }
+
+        .stat-label {
+            font-size: 11px;
+            color: var(--muted);
+            margin-top: 4px;
+            font-weight: 500
+        }
+
+        .prog-bar-wrap {
+            background: var(--border);
+            border-radius: 10px;
+            height: 8px;
+            overflow: hidden;
+            margin-top: 4px
+        }
+
+        .prog-bar-fill {
+            height: 100%;
+            border-radius: 10px;
+            background: linear-gradient(90deg, var(--gb), var(--gl));
+            transition: width .6s ease
+        }
+
+        .ring-wrap {
+            text-align: center;
+            padding: 6px 0
+        }
+
+        .ring-wrap svg {
+            width: 100px;
+            height: 100px
+        }
+
+        .pills-scroll {
+            display: flex;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            scrollbar-width: none;
+            margin-bottom: 12px
+        }
+
+        .pills-scroll::-webkit-scrollbar {
+            display: none
+        }
+
+        .customer-pill {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: var(--glight);
+            color: var(--gd);
+            border: 1.5px solid var(--border);
+            cursor: pointer;
+            white-space: nowrap
+        }
+
+        .customer-pill.active {
+            background: var(--gd);
+            color: #fff;
+            border-color: var(--gd)
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--gd), var(--gb));
+            color: #fff;
+            border: none;
+            border-radius: var(--r);
+            font-family: 'Nunito', sans-serif;
+            font-weight: 900;
+            font-size: 16px;
+            cursor: pointer;
+            letter-spacing: .3px;
+            box-shadow: 0 6px 20px rgba(46, 125, 50, .35);
+            transition: .15s
+        }
+
+        .btn-primary:active {
+            transform: scale(.98)
+        }
+
+        .btn-danger {
+            padding: 8px 14px;
+            background: #ffebee;
+            color: var(--red);
+            border: 1.5px solid #ffcdd2;
+            border-radius: var(--rs);
+            font-family: 'Poppins', sans-serif;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer
+        }
+
+        .export-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px;
+            background: #fff;
+            border: 1.5px solid var(--border);
+            border-radius: var(--rs);
+            font-family: 'Poppins', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--gd);
+            cursor: pointer;
+            width: 100%;
+            margin-bottom: 10px
+        }
+
+        .section-subhead {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            margin: 14px 0 8px
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 36px 20px;
+            color: var(--muted)
+        }
+
+        .empty-state .empty-icon {
+            font-size: 48px;
+            margin-bottom: 10px
+        }
+
+        .empty-state p {
+            font-size: 14px
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--gd);
+            color: #fff;
+            padding: 12px 22px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 600;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, .25);
+            transition: transform .35s cubic-bezier(.34, 1.56, .64, 1);
+            z-index: 1000;
+            white-space: nowrap
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0)
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .45);
+            z-index: 500;
+            align-items: flex-end;
+            justify-content: center
+        }
+
+        .modal-overlay.open {
+            display: flex
+        }
+
+        .modal {
+            background: #fff;
+            border-radius: var(--r) var(--r) 0 0;
+            padding: 22px 16px 30px;
+            width: 100%;
+            max-width: 480px;
+            margin: 0 auto;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp .3s ease
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%)
+            }
+
+            to {
+                transform: translateY(0)
+            }
+        }
+
+        .modal-handle {
+            width: 40px;
+            height: 4px;
+            background: #ddd;
+            border-radius: 4px;
+            margin: 0 auto 16px
+        }
+
+        .filter-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 10px
+        }
+
+        .filter-row input {
+            flex: 1;
+            margin-bottom: 0
+        }
+
+        .info-tip {
+            background: var(--glight);
+            border-radius: var(--rs);
+            padding: 10px 12px;
+            font-size: 12px;
+            color: var(--gd);
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .do-label {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 8px
+        }
+
+        .do-label.do {
+            background: #e8f5e9;
+            color: var(--gd)
+        }
+
+        .do-label.dont {
+            background: #ffebee;
+            color: var(--red)
+        }
+
+        .fullimg {
+            width: 100%;
+            border-radius: 12px;
+            object-fit: cover;
+            display: block;
+            margin-bottom: 10px
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header" style="background: #fff; padding: 25px 16px 30px;">
+        <img src="ketana-nutricare-logo.png" alt="Ketana Nutricare Logo" style="max-height: 90px; width: auto; max-width: 100%; object-fit: contain;" onerror="this.style.display='none'; document.getElementById('fallback-logo').style.display='block';">
+        <div id="fallback-logo" style="display: none; padding-top: 10px;">
+            <h1 style="color: #1a5c2e; font-family: 'Times New Roman', serif; font-size: 38px; font-weight: bold; margin-bottom: 5px; letter-spacing: 2px;">KETANA</h1>
+            <div style="display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 8px;">
+                <div style="height: 1px; background: #7bc142; width: 40px;"></div>
+                <p style="color: #4caf50; font-size: 18px; font-weight: normal; letter-spacing: 4px; margin: 0;">NUTRICARE</p>
+                <div style="height: 1px; background: #7bc142; width: 40px;"></div>
+            </div>
+            <p style="color: #1a5c2e; font-family: 'Poppins', sans-serif; font-size: 10px; font-weight: 600; letter-spacing: 1px; margin-top: 5px;">NOURISHING TODAY, HEALTHIER TOMORROW</p>
+        </div>
+        <h2 style="color: #1a5c2e; font-family: 'Nunito', sans-serif; font-size: 22px; font-weight: 900; margin-top: 25px; margin-bottom: 0;">Daily Tracker</h2>
+    </div>
+
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="showTab('log',this)"><span>📝</span>Log Day</button>
+        <button class="tab-btn" onclick="showTab('progress',this)"><span>📊</span>Progress</button>
+        <button class="tab-btn" onclick="showTab('dashboard',this)"><span>🏆</span>Dashboard</button>
+        <button class="tab-btn" onclick="showTab('guide',this)"><span>📋</span>Guide</button>
+    </div>
+
+    <!-- ══ LOG TAB ══ -->
+    <div id="tab-log" class="section active">
+
+        <div class="card">
+            <div class="card-title"><span>👤</span> Your Name &amp; Date</div>
+            <label>Your Name</label>
+            <input type="text" id="custName" placeholder="Type your name here..." autocomplete="off">
+            <label>Today's Date</label>
+            <input type="date" id="logDate">
+        </div>
+
+        <div class="card">
+            <div class="card-title"><span>🍽️</span> Did You Have These Today?</div>
+            <div class="info-tip">👆 Tap each picture — goes GREEN ✅ when done!</div>
+            <div class="pic-grid">
+
+                <div class="pic-card" id="pc_bfShake" onclick="togglePic('bfShake')">
+                    <div class="img-wrap">
+                        <img src="https://images.unsplash.com/photo-1622597467836-f3285f2131b8?w=300&q=80"
+                            alt="Breakfast Shake" loading="lazy">
+                        <div class="check-badge">✓</div>
+                    </div>
+                    <div class="pic-label">
+                        <div class="time-badge">⏰ 7:00 AM</div>
+                        <strong>Breakfast Shake</strong>
+                        <div class="sub">Protein shake — morning</div>
+                    </div>
+                </div>
+
+                <div class="pic-card" id="pc_snack1" onclick="togglePic('snack1')">
+                    <div class="img-wrap">
+                        <img src="https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=300&q=80"
+                            alt="Fruits snack" loading="lazy">
+                        <div class="check-badge">✓</div>
+                    </div>
+                    <div class="pic-label">
+                        <div class="time-badge">⏰ 10:30 AM</div>
+                        <strong>Morning Snack</strong>
+                        <div class="sub">Fruits or healthy snack</div>
+                    </div>
+                </div>
+
+                <div class="pic-card" id="pc_lunch" onclick="togglePic('lunch')">
+                    <div class="img-wrap">
+                        <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300&q=80"
+                            alt="Healthy Lunch" loading="lazy">
+                        <div class="check-badge">✓</div>
+                    </div>
+                    <div class="pic-label">
+                        <div class="time-badge">⏰ 1:30 PM</div>
+                        <strong>Lunch</strong>
+                        <div class="sub">Light healthy meal</div>
+                    </div>
+                </div>
+
+                <div class="pic-card" id="pc_snack2" onclick="togglePic('snack2')">
+                    <div class="img-wrap">
+                        <img src="https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=300&q=80"
+                            alt="Afternoon Snack" loading="lazy">
+                        <div class="check-badge">✓</div>
+                    </div>
+                    <div class="pic-label">
+                        <div class="time-badge">⏰ 5:30 PM</div>
+                        <strong>Afternoon Snack</strong>
+                        <div class="sub">Light healthy snack</div>
+                    </div>
+                </div>
+
+                <div class="pic-card" id="pc_dinShake" onclick="togglePic('dinShake')">
+                    <div class="img-wrap">
+                        <img src="https://images.unsplash.com/photo-1553530666-ba11a7da3888?w=300&q=80"
+                            alt="Dinner Shake" loading="lazy">
+                        <div class="check-badge">✓</div>
+                    </div>
+                    <div class="pic-label">
+                        <div class="time-badge">⏰ 8:30 PM</div>
+                        <strong>Dinner Shake</strong>
+                        <div class="sub">Protein shake — evening</div>
+                    </div>
+                </div>
+
+                <div class="pic-card" id="pc_energy" onclick="togglePic('energy')">
+                    <div class="img-wrap">
+                        <img src="https://images.unsplash.com/photo-1543353071-10c8ba85a904?w=300&q=80"
+                            alt="Energy Drink" loading="lazy">
+                        <div class="check-badge">✓</div>
+                    </div>
+                    <div class="pic-label">
+                        <div class="time-badge">3× Daily</div>
+                        <strong>Energy Drink</strong>
+                        <div class="sub">As recommended</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- WATER -->
+        <div class="card">
+            <div class="card-title"><span>💧</span> How Much Water Today?</div>
+            <img src="https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=600&q=70" alt="Water" class="fullimg"
+                style="height:90px">
+            <div class="info-tip">👆 Tap how many litres you drank. Target is 4–5 litres!</div>
+            <div class="water-grid">
+                <div class="water-btn" onclick="selWater('less2',this)"><span class="wicon">😟</span>Less 2L</div>
+                <div class="water-btn" onclick="selWater('2to3',this)"><span class="wicon">🥛</span>2 – 3 L</div>
+                <div class="water-btn" onclick="selWater('3to4',this)"><span class="wicon">💧</span>3 – 4 L</div>
+                <div class="water-btn" onclick="selWater('4plus',this)"><span class="wicon">💦</span>4–5 L ✅</div>
+                <div class="water-btn" onclick="selWater('5plus',this)"><span class="wicon">🏆</span>5 L+</div>
+            </div>
+        </div>
+
+        <!-- EXERCISE -->
+        <div class="card">
+            <div class="card-title"><span>🏃</span> Did You Exercise Today?</div>
+            <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=600&q=70" alt="Exercise"
+                class="fullimg" style="height:120px">
+            <div class="info-tip">👆 Tap how long you moved your body today!</div>
+            <div class="ex-grid">
+                <div class="ex-btn" onclick="selEx('0',this,'bad')"><span class="exicon">🛋️</span>No Exercise</div>
+                <div class="ex-btn" onclick="selEx('15',this,'')"><span class="exicon">🚶</span>15 Minutes</div>
+                <div class="ex-btn" onclick="selEx('30',this,'')"><span class="exicon">🏃</span>30 Min ✅</div>
+                <div class="ex-btn" onclick="selEx('45',this,'')"><span class="exicon">💪</span>45 Minutes</div>
+                <div class="ex-btn" onclick="selEx('60',this,'')"><span class="exicon">🏋️</span>60 Minutes</div>
+                <div class="ex-btn" onclick="selEx('60plus',this,'')"><span class="exicon">🔥</span>60+ Min 🏆</div>
+            </div>
+        </div>
+
+        <!-- SLEEP -->
+        <div class="card">
+            <div class="card-title"><span>🛏️</span> How Many Hours Sleep?</div>
+            <img src="https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?w=600&q=70" alt="Sleep"
+                class="fullimg" style="height:100px">
+            <div class="info-tip">👆 Tap how long you slept. Target is 6–8 hours!</div>
+            <div class="sleep-grid">
+                <div class="sleep-btn" onclick="selSleep('less5',this)"><span class="slicon">😫</span>&lt; 5 hrs</div>
+                <div class="sleep-btn" onclick="selSleep('5to6',this)"><span class="slicon">🌙</span>5 – 6 hrs</div>
+                <div class="sleep-btn" onclick="selSleep('6to8',this)"><span class="slicon">😴</span>6–8 hrs ✅</div>
+                <div class="sleep-btn" onclick="selSleep('8plus',this)"><span class="slicon">💤</span>8+ hrs</div>
+            </div>
+        </div>
+
+        <!-- JUNK FOOD -->
+        <div class="card">
+            <div class="card-title"><span>🚫</span> Did You Avoid Junk Food?</div>
+            <div class="info-tip">These foods STOP your weight loss. Did you avoid them today?</div>
+            <div class="junk-big" id="junkCard">
+                <div class="junk-banner">
+                    <img class="jfood-img" src="https://images.unsplash.com/photo-1536304993881-ff6e9eefa2a6?w=100&q=70"
+                        alt="Rice" title="Rice">
+                    <img class="jfood-img" src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=100&q=70"
+                        alt="Burger" title="Burger">
+                    <img class="jfood-img" src="https://images.unsplash.com/photo-1576107232684-1279f390859f?w=100&q=70"
+                        alt="Fries" title="Fries">
+                    <img class="jfood-img" src="https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=100&q=70"
+                        alt="Chips" title="Chips">
+                    <img class="jfood-img" src="https://images.unsplash.com/photo-1551024506-0bccd828d307?w=100&q=70"
+                        alt="Sweets" title="Sweets">
+                </div>
+                <div class="junk-choice">
+                    <button class="jc-btn yes-btn" id="junkYes" onclick="setJunk(true)">
+                        <span class="bigem">✅</span>YES – I Avoided!
+                    </button>
+                    <button class="jc-btn no-btn" id="junkNo" onclick="setJunk(false)">
+                        <span class="bigem">❌</span>NO – I Ate It
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MOOD -->
+        <div class="card">
+            <div class="card-title"><span>😊</span> How Do You Feel Today?</div>
+            <div class="mood-grid">
+                <div class="mood-btn" onclick="setMood(1,this)"><span class="micon">😞</span>Very Bad</div>
+                <div class="mood-btn" onclick="setMood(2,this)"><span class="micon">😐</span>Not Good</div>
+                <div class="mood-btn" onclick="setMood(3,this)"><span class="micon">🙂</span>Okay</div>
+                <div class="mood-btn" onclick="setMood(4,this)"><span class="micon">😄</span>Good</div>
+                <div class="mood-btn" onclick="setMood(5,this)"><span class="micon">🤩</span>Amazing!</div>
+            </div>
+            <label>Notes (optional)</label>
+            <textarea id="t_notes"
+                placeholder="Write anything here... challenges, wins, how your body feels..."></textarea>
+        </div>
+
+        <button class="btn-primary" onclick="saveLog()">✅ Save Today's Progress</button>
+        <div style="height:20px"></div>
+    </div>
+
+    <!-- ══ PROGRESS TAB ══ -->
+    <div id="tab-progress" class="section">
+        <div class="filter-row">
+            <input type="text" id="searchName" placeholder="🔍 Search by name..." oninput="renderProgress()"
+                style="margin-bottom:0">
+        </div>
+        <div class="pills-scroll" id="customerPills"></div>
+        <div id="progressList">
+            <div class="empty-state">
+                <div class="empty-icon">📭</div>
+                <p>No entries yet.<br>Log your first day!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ DASHBOARD TAB ══ -->
+    <div id="tab-dashboard" class="section">
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-num" id="d_totalDays">0</div>
+                <div class="stat-label">Days Logged</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-num" id="d_customers">0</div>
+                <div class="stat-label">Customers</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-num" id="d_streak">0</div>
+                <div class="stat-label">Best Streak 🔥</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-num" id="d_avgScore">0%</div>
+                <div class="stat-label">Avg Compliance</div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-title"><span>📈</span> Overall Compliance</div>
+            <div class="ring-wrap" id="complianceRing"></div>
+            <div class="section-subhead">By Habit</div>
+            <div id="metricBars"></div>
+        </div>
+        <div class="card">
+            <div class="card-title"><span>🏆</span> Top Performers</div>
+            <div id="topPerformers">
+                <div class="empty-state" style="padding:20px 0">
+                    <p>Log data to see rankings!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ══ GUIDE TAB ══ -->
+    <div id="tab-guide" class="section">
+
+        <div class="card">
+            <div class="card-title"><span>✅</span> Follow This Every Day</div>
+            <div class="do-label do">✅ DO THIS EVERY DAY</div>
+
+            <div class="guide-meal">
+                <img class="meal-img" src="https://images.unsplash.com/photo-1622597467836-f3285f2131b8?w=150&q=80"
+                    alt="Shake">
+                <div class="meal-info">
+                    <span class="mtime">⏰ 7:00 AM</span>
+                    <strong>Breakfast Shake</strong>
+                    <p>Protein / Nutrition shake — first thing in the morning</p>
+                </div>
+            </div>
+
+            <div class="guide-meal">
+                <img class="meal-img" src="https://images.unsplash.com/photo-1568702846914-96b305d2aaeb?w=150&q=80"
+                    alt="Apple fruits">
+                <div class="meal-info">
+                    <span class="mtime">⏰ 10:30 AM</span>
+                    <strong>Morning Snack</strong>
+                    <p>Apple, guava, banana — any fresh fruit</p>
+                </div>
+            </div>
+
+            <div class="guide-meal">
+                <img class="meal-img" src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=150&q=80"
+                    alt="Lunch">
+                <div class="meal-info">
+                    <span class="mtime">⏰ 1:30 PM</span>
+                    <strong>Lunch</strong>
+                    <p>Chapati + dal + salad + vegetables. Eat light!</p>
+                </div>
+            </div>
+
+            <div class="guide-meal">
+                <img class="meal-img" src="https://images.unsplash.com/photo-1610832958506-aa56368176cf?w=150&q=80"
+                    alt="Afternoon snack">
+                <div class="meal-info">
+                    <span class="mtime">⏰ 5:30 PM</span>
+                    <strong>Afternoon Snack</strong>
+                    <p>Nuts, cucumber, fruits — keep it light</p>
+                </div>
+            </div>
+
+            <div class="guide-meal">
+                <img class="meal-img" src="https://images.unsplash.com/photo-1553530666-ba11a7da3888?w=150&q=80"
+                    alt="Dinner shake">
+                <div class="meal-info">
+                    <span class="mtime">⏰ 8:30 PM</span>
+                    <strong>Dinner Shake</strong>
+                    <p>Protein / Nutrition shake — instead of heavy dinner</p>
+                </div>
+            </div>
+
+            <div class="guide-meal">
+                <img class="meal-img" src="https://images.unsplash.com/photo-1548839140-29a749e1cf4d?w=150&q=80"
+                    alt="Water glass">
+                <div class="meal-info">
+                    <span class="mtime">All Day</span>
+                    <strong>💧 Water — 4 to 5 Litres</strong>
+                    <p>Drink water all through the day — carry a bottle!</p>
+                </div>
+            </div>
+
+            <div class="guide-meal">
+                <img class="meal-img" src="https://images.unsplash.com/photo-1543353071-10c8ba85a904?w=150&q=80"
+                    alt="Energy drink">
+                <div class="meal-info">
+                    <span class="mtime">3× Daily</span>
+                    <strong>⚡ Energy Drink</strong>
+                    <p>Take 3 times daily as recommended by your trainer</p>
+                </div>
+            </div>
+
+            <div class="guide-meal">
+                <img class="meal-img" src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=150&q=80"
+                    alt="Person exercising">
+                <div class="meal-info">
+                    <span class="mtime">Any Time</span>
+                    <strong>🏃 Exercise — Min. 30 Minutes</strong>
+                    <p>Walk, run, yoga, gym — move your body daily!</p>
+                </div>
+            </div>
+
+            <div class="guide-meal">
+                <img class="meal-img" src="https://images.unsplash.com/photo-1541781774459-bb2af2f05b55?w=150&q=80"
+                    alt="Person sleeping">
+                <div class="meal-info">
+                    <span class="mtime">Night</span>
+                    <strong>🛏️ Sleep — 6 to 8 Hours</strong>
+                    <p>Good sleep helps your body burn fat faster!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- AVOID SECTION -->
+        <div class="card">
+            <div class="card-title"><span>🚫</span> NEVER Eat These Foods</div>
+            <div class="do-label dont">❌ AVOID THESE — They stop weight loss!</div>
+            <div style="margin-bottom:12px"></div>
+            <div class="avoid-grid">
+                <div class="avoid-card">
+                    <img src="https://images.unsplash.com/photo-1536304993881-ff6e9eefa2a6?w=200&q=70" alt="Rice">
+                    <div class="avoid-overlay">
+                        <div class="x-mark">✕</div>
+                    </div>
+                    <div class="avoid-label">🍚 Rice</div>
+                </div>
+                <div class="avoid-card">
+                    <img src="https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=200&q=70" alt="Chips">
+                    <div class="avoid-overlay">
+                        <div class="x-mark">✕</div>
+                    </div>
+                    <div class="avoid-label">🍟 Chips</div>
+                </div>
+                <div class="avoid-card">
+                    <img src="https://images.unsplash.com/photo-1529692236671-f1f6cf9683ba?w=200&q=70" alt="Red Meat">
+                    <div class="avoid-overlay">
+                        <div class="x-mark">✕</div>
+                    </div>
+                    <div class="avoid-label">🥩 Red Meat</div>
+                </div>
+                <div class="avoid-card">
+                    <img src="https://images.unsplash.com/photo-1576107232684-1279f390859f?w=200&q=70" alt="Fries">
+                    <div class="avoid-overlay">
+                        <div class="x-mark">✕</div>
+                    </div>
+                    <div class="avoid-label">🍟 Fries</div>
+                </div>
+                <div class="avoid-card">
+                    <img src="https://images.unsplash.com/photo-1551024506-0bccd828d307?w=200&q=70" alt="Sweets">
+                    <div class="avoid-overlay">
+                        <div class="x-mark">✕</div>
+                    </div>
+                    <div class="avoid-label">🍬 Sweets</div>
+                </div>
+                <div class="avoid-card">
+                    <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=200&q=70" alt="Burger">
+                    <div class="avoid-overlay">
+                        <div class="x-mark">✕</div>
+                    </div>
+                    <div class="avoid-label">🍔 Junk Food</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <div class="modal-overlay" id="detailModal" onclick="closeModal(event)">
+        <div class="modal">
+            <div class="modal-handle"></div>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        let entries = JSON.parse(localStorage.getItem('htEntries') || '[]');
+        const pstate = { bfShake: false, snack1: false, lunch: false, snack2: false, dinShake: false, energy: false };
+        let selWaterVal = '', selExVal = '', selSleepVal = '', selMoodVal = 0, junkAvoided = null;
+        let activeCustomer = 'all';
+
+        function saveData() { localStorage.setItem('htEntries', JSON.stringify(entries)); }
+
+        window.onload = () => {
+            document.getElementById('logDate').value = todayStr();
+            updateDashboard(); renderProgress();
+        };
+
+        function todayStr() { return new Date().toISOString().split('T')[0]; }
+        function fmtDate(s) { return new Date(s + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }); }
+
+        function showTab(id, btn) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + id).classList.add('active');
+            btn.classList.add('active');
+            if (id === 'progress') { buildPills(); renderProgress(); }
+            if (id === 'dashboard') updateDashboard();
+        }
+
+        function togglePic(key) {
+            pstate[key] = !pstate[key];
+            document.getElementById('pc_' + key).classList.toggle('checked', pstate[key]);
+        }
+
+        function selWater(val, el) {
+            selWaterVal = val;
+            document.querySelectorAll('.water-btn').forEach(b => b.classList.remove('sel'));
+            el.classList.add('sel');
+        }
+
+        function selEx(val, el, type) {
+            selExVal = val;
+            document.querySelectorAll('.ex-btn').forEach(b => b.classList.remove('sel', 'sel-bad'));
+            el.classList.add(type === 'bad' ? 'sel-bad' : 'sel');
+        }
+
+        function selSleep(val, el) {
+            selSleepVal = val;
+            document.querySelectorAll('.sleep-btn').forEach(b => b.classList.remove('sel'));
+            el.classList.add('sel');
+        }
+
+        function setJunk(avoided) {
+            junkAvoided = avoided;
+            document.getElementById('junkYes').classList.toggle('active-yes', avoided);
+            document.getElementById('junkNo').classList.toggle('active-no', !avoided);
+            document.querySelectorAll('.jfood-img').forEach(img => img.classList.toggle('crossed', avoided));
+            document.getElementById('junkCard').className = 'junk-big ' + (avoided ? 'avoided' : 'ate-junk');
+        }
+
+        function setMood(val, el) {
+            selMoodVal = val;
+            document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('sel'));
+            el.classList.add('sel');
+        }
+
+        function calcScore(e) {
+            let p = 0;
+            if (e.bfShake) p++; if (e.snack1) p++; if (e.lunch) p++; if (e.snack2) p++; if (e.dinShake) p++;
+            if (e.energy) p++; if (e.noJunk) p++;
+            if (['4plus', '5plus'].includes(e.water)) p++;
+            if (['30', '45', '60', '60plus'].includes(e.exercise)) p++;
+            return Math.round((p / 9) * 100);
+        }
+        function scoreClass(s) { return s >= 85 ? 'great' : s >= 60 ? 'good' : s >= 35 ? 'average' : 'poor'; }
+        function scoreLabel(s) { return s >= 85 ? '🏆 Excellent' : s >= 60 ? '👍 Good' : s >= 35 ? '🔸 Average' : '⚠️ Needs Work'; }
+
+        function saveLog() {
+            const name = document.getElementById('custName').value.trim();
+            const date = document.getElementById('logDate').value;
+            if (!name) { showToast('❗ Please enter your name'); return; }
+            if (!date) { showToast('❗ Please select a date'); return; }
+            const entry = {
+                id: Date.now(), name, date,
+                bfShake: pstate.bfShake, snack1: pstate.snack1, lunch: pstate.lunch,
+                snack2: pstate.snack2, dinShake: pstate.dinShake, energy: pstate.energy,
+                water: selWaterVal, exercise: selExVal, sleep: selSleepVal,
+                noJunk: junkAvoided === true, mood: selMoodVal,
+                notes: document.getElementById('t_notes').value.trim()
+            };
+            entries = entries.filter(e => !(e.name === name && e.date === date));
+            entries.push(entry);
+            entries.sort((a, b) => b.date.localeCompare(a.date));
+            saveData();
+            showToast('✅ Saved! Score: ' + calcScore(entry) + '%');
+            resetForm(); updateDashboard();
+        }
+
+        function resetForm() {
+            Object.keys(pstate).forEach(k => { pstate[k] = false; });
+            document.querySelectorAll('.pic-card').forEach(c => c.classList.remove('checked'));
+            document.querySelectorAll('.water-btn,.ex-btn,.sleep-btn,.mood-btn').forEach(b => b.classList.remove('sel', 'sel-bad'));
+            document.querySelectorAll('.jfood-img').forEach(img => img.classList.remove('crossed'));
+            document.getElementById('junkCard').className = 'junk-big';
+            document.getElementById('junkYes').classList.remove('active-yes');
+            document.getElementById('junkNo').classList.remove('active-no');
+            document.getElementById('t_notes').value = '';
+            document.getElementById('logDate').value = todayStr();
+            selWaterVal = ''; selExVal = ''; selSleepVal = ''; selMoodVal = 0; junkAvoided = null;
+        }
+
+        function buildPills() {
+            const names = [...new Set(entries.map(e => e.name))].sort();
+            const pills = document.getElementById('customerPills');
+            pills.innerHTML = `<button class="customer-pill ${activeCustomer === 'all' ? 'active' : ''}" onclick="filterCustomer('all')">All</button>`;
+            names.forEach(n => { pills.innerHTML += `<button class="customer-pill ${activeCustomer === n ? 'active' : ''}" onclick="filterCustomer('${n.replace(/'/g, "\\'")}')"> ${n}</button>`; });
+        }
+        function filterCustomer(name) { activeCustomer = name; buildPills(); renderProgress(); }
+
+        function renderProgress() {
+            const search = document.getElementById('searchName').value.toLowerCase();
+            const filtered = entries.filter(e => (!search || e.name.toLowerCase().includes(search)) && (activeCustomer === 'all' || e.name === activeCustomer));
+            const list = document.getElementById('progressList');
+            if (!filtered.length) { list.innerHTML = `<div class="empty-state"><div class="empty-icon">📭</div><p>No entries found.</p></div>`; return; }
+            list.innerHTML = filtered.map(e => {
+                const score = calcScore(e), cls = scoreClass(score);
+                const moodEmoji = ['', '😞', '😐', '🙂', '😄', '🤩'][e.mood] || '';
+                return `<div class="progress-entry ${cls}" onclick="showDetail(${e.id})">
+      <div class="entry-header">
+        <div><div class="entry-date">${fmtDate(e.date)}</div><div class="entry-name">👤 ${e.name} ${moodEmoji}</div></div>
+        <div><div class="entry-score">${score}<small>%</small></div><div style="font-size:10px;color:var(--muted)">${scoreLabel(score)}</div></div>
+      </div>
+      <div class="prog-bar-wrap"><div class="prog-bar-fill" style="width:${score}%"></div></div>
+      <div class="entry-icons">${iconRow(e)}</div>
+    </div>`;
+            }).join('');
+        }
+
+        function iconRow(e) {
+            return [['🥛', e.bfShake, '7AM'], ['🍎', e.snack1, '10:30'], ['🍽️', e.lunch, '1:30PM'],
+            ['🍊', e.snack2, '5:30'], ['🥤', e.dinShake, '8:30'], ['💧', ['4plus', '5plus'].includes(e.water), 'Water'],
+            ['⚡', e.energy, 'Energy'], ['🏃', ['30', '45', '60', '60plus'].includes(e.exercise), 'Exercise'], ['🚫', e.noJunk, 'Junk']]
+                .map(([i, d, l]) => `<div class="eicon ${d ? 'done' : 'miss'}" title="${l}">${i}<div class="dot">${d ? '✓' : '✗'}</div></div>`).join('');
+        }
+
+        function showDetail(id) {
+            const e = entries.find(x => x.id === id); if (!e) return;
+            const score = calcScore(e);
+            const moodEmoji = ['', '😞', '😐', '🙂', '😄', '🤩'][e.mood] || '—';
+            const wLabel = { less2: '< 2L ❌', '2to3': '2–3L 🟡', '3to4': '3–4L 🟢', '4plus': '4–5L ✅', '5plus': '5L+ 🏆' }[e.water] || 'Not logged';
+            const sLabel = { less5: '< 5hrs ❌', '5to6': '5–6hrs 🟡', '6to8': '6–8hrs ✅', '8plus': '8hrs+ 😴' }[e.sleep] || 'Not logged';
+            document.getElementById('modalContent').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+      <div><div style="font-family:Nunito;font-weight:900;font-size:18px;color:var(--gd)">${e.name}</div>
+      <div style="font-size:12px;color:var(--muted)">${fmtDate(e.date)}</div></div>
+      <div style="text-align:right"><div style="font-family:Nunito;font-weight:900;font-size:32px;color:var(--gd)">${score}%</div>
+      <div style="font-size:11px;color:var(--muted)">${scoreLabel(score)}</div></div>
+    </div>
+    <div class="prog-bar-wrap" style="margin-bottom:14px"><div class="prog-bar-fill" style="width:${score}%"></div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px">
+      ${[['🥛 BF Shake 7AM', e.bfShake], ['🍎 Snack 10:30', e.snack1], ['🍽️ Lunch 1:30', e.lunch],
+                ['🍊 Snack 5:30', e.snack2], ['🥤 Dinner Shake', e.dinShake], ['⚡ Energy Drink', e.energy],
+                ['🚫 Avoided Junk', e.noJunk]].map(([l, v]) =>
+                    `<div style="background:${v ? 'var(--glight)' : '#fff3f3'};border-radius:8px;padding:8px;font-size:11px;font-weight:600;color:${v ? 'var(--gd)' : 'var(--red)'}">${v ? '✅' : '❌'} ${l}</div>`
+                ).join('')}
+    </div>
+    <div style="font-size:13px;margin-bottom:7px"><strong>💧 Water:</strong> ${wLabel}</div>
+    <div style="font-size:13px;margin-bottom:7px"><strong>🏃 Exercise:</strong> ${e.exercise || 'Not logged'} min</div>
+    <div style="font-size:13px;margin-bottom:7px"><strong>🛏️ Sleep:</strong> ${sLabel}</div>
+    <div style="font-size:13px;margin-bottom:12px"><strong>😊 Mood:</strong> ${moodEmoji}</div>
+    ${e.notes ? `<div style="background:var(--glight);padding:10px;border-radius:var(--rs);font-size:12px;color:var(--muted);margin-bottom:12px">📝 ${e.notes}</div>` : ''}
+    <button class="btn-danger" onclick="deleteEntry(${e.id})">🗑️ Delete Entry</button>`;
+            document.getElementById('detailModal').classList.add('open');
+        }
+        function closeModal(e) { if (e.target.id === 'detailModal') document.getElementById('detailModal').classList.remove('open'); }
+        function deleteEntry(id) {
+            entries = entries.filter(e => e.id !== id); saveData();
+            document.getElementById('detailModal').classList.remove('open');
+            renderProgress(); updateDashboard(); showToast('🗑️ Entry deleted');
+        }
+
+        function updateDashboard() {
+            const total = entries.length;
+            const customers = new Set(entries.map(e => e.name)).size;
+            const scores = entries.map(calcScore);
+            const avg = total ? Math.round(scores.reduce((a, b) => a + b, 0) / total) : 0;
+            document.getElementById('d_totalDays').textContent = total;
+            document.getElementById('d_customers').textContent = customers;
+            document.getElementById('d_streak').textContent = bestStreak();
+            document.getElementById('d_avgScore').textContent = avg + '%';
+
+            const circ = 2 * Math.PI * 40, offset = circ - (avg / 100) * circ;
+            document.getElementById('complianceRing').innerHTML = `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="50" cy="50" r="40" fill="none" stroke="#e8f5e9" stroke-width="10"/>
+    <circle cx="50" cy="50" r="40" fill="none" stroke="#4caf50" stroke-width="10"
+      stroke-dasharray="${circ}" stroke-dashoffset="${offset}" stroke-linecap="round" transform="rotate(-90 50 50)"/>
+    <text x="50" y="45" text-anchor="middle" font-family="Nunito" font-weight="900" font-size="18" fill="#1a5c2e">${avg}%</text>
+    <text x="50" y="60" text-anchor="middle" font-family="Poppins" font-size="7" fill="#5a7a5c">Avg Compliance</text>
+  </svg>`;
+
+            const metrics = [
+                ['🥛 BF Shake', 'bfShake'], ['🍎 Snack 1', 'snack1'], ['🍽️ Lunch', 'lunch'],
+                ['🍊 Snack 2', 'snack2'], ['🥤 Dinner Shake', 'dinShake'], ['⚡ Energy Drink', 'energy'],
+                ['🚫 No Junk', 'noJunk'], ['💧 Water Target', e => ['4plus', '5plus'].includes(e.water)],
+                ['🏃 Exercise 30m+', e => ['30', '45', '60', '60plus'].includes(e.exercise)],
+            ];
+            const mb = document.getElementById('metricBars');
+            if (!total) { mb.innerHTML = '<p style="font-size:13px;color:var(--muted)">No data yet.</p>'; return; }
+            mb.innerHTML = metrics.map(([label, key]) => {
+                const pct = Math.round(entries.filter(e => typeof key === 'function' ? key(e) : e[key]).length / total * 100);
+                return `<div style="margin-bottom:9px">
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600;margin-bottom:3px">
+        <span>${label}</span><span style="color:var(--gd)">${pct}%</span></div>
+      <div class="prog-bar-wrap"><div class="prog-bar-fill" style="width:${pct}%"></div></div></div>`;
+            }).join('');
+
+            const nm = {};
+            entries.forEach(e => { if (!nm[e.name]) nm[e.name] = []; nm[e.name].push(calcScore(e)); });
+            const ranked = Object.entries(nm).map(([name, sc]) => ({ name, avg: Math.round(sc.reduce((a, b) => a + b, 0) / sc.length), days: sc.length })).sort((a, b) => b.avg - a.avg).slice(0, 5);
+            document.getElementById('topPerformers').innerHTML = ranked.length
+                ? ranked.map((r, i) => `<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)">
+      <div style="font-family:Nunito;font-weight:900;font-size:20px;width:28px;text-align:center">${['🥇', '🥈', '🥉', '4️⃣', '5️⃣'][i]}</div>
+      <div style="flex:1"><div style="font-weight:700;font-size:14px">${r.name}</div><div style="font-size:11px;color:var(--muted)">${r.days} day${r.days > 1 ? 's' : ''} logged</div></div>
+      <div style="font-family:Nunito;font-weight:900;font-size:20px;color:var(--gd)">${r.avg}%</div>
+    </div>`).join('')
+                : '<div class="empty-state" style="padding:20px 0"><p>Log data to see rankings!</p></div>';
+        }
+
+        function bestStreak() {
+            if (!entries.length) return 0;
+            let best = 0;
+            [...new Set(entries.map(e => e.name))].forEach(name => {
+                const dates = [...new Set(entries.filter(e => e.name === name).map(e => e.date))].sort();
+                let cur = 1, max = 1;
+                for (let i = 1; i < dates.length; i++) {
+                    const diff = (new Date(dates[i]) - new Date(dates[i - 1])) / 86400000;
+                    if (diff === 1) { cur++; max = Math.max(max, cur); } else cur = 1;
+                }
+                best = Math.max(best, max);
+            });
+            return best;
+        }
+
+        function exportCSV() {
+            if (!entries.length) { showToast('No data to export'); return; }
+            const h = ['Date', 'Name', 'Score%', 'BF_Shake', 'Snack1', 'Lunch', 'Snack2', 'Din_Shake', 'Water', 'Energy', 'Exercise', 'Sleep', 'No_Junk', 'Mood', 'Notes'];
+            const rows = entries.map(e => [e.date, e.name, calcScore(e), +e.bfShake, +e.snack1, +e.lunch, +e.snack2, +e.dinShake, e.water, +e.energy, e.exercise, e.sleep, +e.noJunk, e.mood, `"${(e.notes || '').replace(/"/g, '""')}"`]);
+            const csv = [h, ...rows].map(r => r.join(',')).join('\n');
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+            a.download = 'health_tracker_' + todayStr() + '.csv';
+            a.click(); showToast('📥 CSV exported!');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg; t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 2800);
+        }
+    </script>
+</body>
+
+</html>
